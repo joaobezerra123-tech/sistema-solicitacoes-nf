@@ -80,7 +80,7 @@ def tela_login():
         with st.form("login"):
             email = st.text_input("E-mail corporativo", placeholder="nome@empresa.com")
             senha = st.text_input("Senha", type="password")
-            entrar = st.form_submit_button("Entrar", type="primary", use_container_width=True)
+            entrar = st.form_submit_button("Entrar", type="primary")
         if entrar:
             usuario, msg = r.autenticar(st.session_state.usuarios, email, senha)
             if usuario:
@@ -109,7 +109,7 @@ def tela_login():
 def barra_lateral(u: r.Usuario):
     with st.sidebar:
         st.markdown(f"**{u.nome}**  \n{u.perfil}")
-        st.button("Sair", on_click=sair, use_container_width=True)
+        st.button("Sair", on_click=sair)
         st.divider()
         st.radio("Menu", r.menu_por_perfil(u.perfil), key="menu", on_change=limpar_rascunho)
         st.divider()
@@ -122,7 +122,7 @@ def tela_inicio(u: r.Usuario):
     opcoes = [o for o in r.menu_por_perfil(u.perfil) if o != "Início"]
     cols = st.columns(len(opcoes))
     for col, op in zip(cols, opcoes):
-        col.button(op, on_click=ir_para, args=(op,), use_container_width=True,
+        col.button(op, on_click=ir_para, args=(op,),
                    type="primary" if op == "Nova solicitação" else "secondary")
 
     minhas = r.visiveis(st.session_state.solicitacoes, u)
@@ -199,8 +199,8 @@ def tela_formulario(u: r.Usuario):
     erro("anexos")
 
     b1, b2, _ = st.columns([1, 1, 3])
-    b1.button("Cancelar", on_click=ir_para, args=("Início",), use_container_width=True)
-    if b2.button("Continuar", type="primary", use_container_width=True):
+    b1.button("Cancelar", on_click=ir_para, args=("Início",))
+    if b2.button("Continuar", type="primary"):
         dados = dict(fornecedor=fornecedor, regional=regional, empresa=empresa, contrato=contrato, escopo=escopo,
                      orcamento=orcamento, numero_nota=numero_nota, valor=valor, data_recebimento=data_receb,
                      observacoes=observacoes)
@@ -234,10 +234,10 @@ def tela_conferencia(u: r.Usuario):
     st.table(pd.DataFrame(linhas, columns=["Campo", "Valor"]).set_index("Campo"))
 
     b1, b2, _ = st.columns([1, 1, 3])
-    if b1.button("Voltar e editar", use_container_width=True):
+    if b1.button("Voltar e editar"):
         ss.etapa = "form"
         st.rerun()
-    if b2.button("Confirmar envio", type="primary", use_container_width=True):
+    if b2.button("Confirmar envio", type="primary"):
         # Revalida (outro usuário pode ter cadastrado a mesma nota nesse meio tempo)
         ss.erros = r.validar_solicitacao(d, ss.rascunho_anexos, ss.solicitacoes)
         if ss.erros:
@@ -257,11 +257,11 @@ def tela_confirmacao():
     st.write(f"Status inicial: **{s.status}**")
     b1, b2, b3, _ = st.columns([1.2, 1.2, 1, 2])
     b1.button("Consultar solicitação", type="primary", on_click=ir_para,
-              args=("Consultar solicitações", s.protocolo), use_container_width=True)
-    if b2.button("Nova solicitação", use_container_width=True):
+              args=("Consultar solicitações", s.protocolo))
+    if b2.button("Nova solicitação"):
         limpar_rascunho()
         st.rerun()
-    b3.button("Voltar ao início", on_click=ir_para, args=("Início",), use_container_width=True)
+    b3.button("Voltar ao início", on_click=ir_para, args=("Início",))
 
 
 def tela_nova_solicitacao(u: r.Usuario):
@@ -312,7 +312,7 @@ def tela_consulta(u: r.Usuario):
         "Pendência": s.pendencia or "—",
         "Atraso": "Sim" if r.em_atraso(s) else "—",
     } for s in lista])
-    st.dataframe(tabela, hide_index=True, use_container_width=True)
+    st.dataframe(tabela, hide_index=True)
 
     protocolos = [s.protocolo for s in lista]
     escolhido = st.selectbox("Abrir detalhes da solicitação", protocolos,
@@ -355,7 +355,7 @@ def detalhes(s: r.Solicitacao):
     st.dataframe(pd.DataFrame([{
         "Data/hora": br(h.data_hora), "Autor": h.autor,
         "De": h.status_anterior or "—", "Para": h.status_novo, "Comentário": h.comentario,
-    } for h in reversed(s.historico)]), hide_index=True, use_container_width=True)
+    } for h in reversed(s.historico)]), hide_index=True)
 
 
 # ---------------------------------------------------------------------------
